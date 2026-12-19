@@ -1,0 +1,40 @@
+{
+    "pages": [
+        "pages/index/index",
+        "pages/mine/index",
+        "pages/activity-map/index",
+        "pages/activity-detail/index"
+    ],
+    "tabBar": {
+        "color": "#6b7280",
+        "selectedColor": "#0a84ff",
+        "backgroundColor": "#ffffff",
+        "borderStyle": "black",
+        "list": [
+            {
+                "pagePath": "pages/index/index",
+                "text": "发现"
+            },
+            {
+                "pagePath": "pages/mine/index",
+                "text": "我的"
+            }
+        ]
+    },
+    "window": {
+        "navigationStyle": "custom",
+        "backgroundTextStyle": "dark",
+        "backgroundColor": "#F2F2F7"
+    },
+    "permission": {
+        "scope.userLocation": {
+            "desc": "用于计算您与活动地点的距离并推荐附近活动"
+        }
+    },
+    "requiredPrivateInfos": [
+        "getLocation"
+    ],
+    "lazyCodeLoading": "requiredComponents",
+    "style": "v2",
+    "sitemapLocation": "sitemap.json"
+}

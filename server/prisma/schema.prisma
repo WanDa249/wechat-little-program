@@ -1,0 +1,251 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  super_admin
+  reviewer
+  org_admin
+  user
+}
+
+enum ActivityStatus {
+  published
+  pending
+  rejected
+}
+
+enum MessageType {
+  system
+  registration
+  interaction
+  review
+}
+
+enum PublishStatus {
+  draft
+  pending
+  approved
+  rejected
+}
+
+enum ReviewTaskStatus {
+  pending
+  approved
+  rejected
+}
+
+enum RegistrationStatus {
+  pending
+  approved
+  cancelled
+}
+
+model User {
+  id                       String                 @id @db.VarChar(64)
+  openId                   String?                @unique @db.VarChar(128)
+  account                  String?                @unique @db.VarChar(64)
+  passwordHash             String?                @db.VarChar(255)
+  name                     String                 @db.VarChar(64)
+  avatar                   String                 @default("") @db.VarChar(512)
+  role                     UserRole               @default(user)
+  points                   Int                    @default(0)
+  level                    Int                    @default(1)
+  bio                      String                 @default("") @db.VarChar(512)
+  tagline                  String                 @default("") @db.VarChar(255)
+  followers                Int                    @default(0)
+  following                Int                    @default(0)
+  followingOrganizationIds Json?
+  createdAt                DateTime               @default(now())
+  activities               Activity[]             @relation("ActivityOrganizer")
+  messages                 Message[]
+  publishes                Publish[]
+  publishDrafts            PublishDraft[]
+  profileChangeRequests    ProfileChangeRequest[]
+  reviewTasks              ReviewTask[]           @relation("ReviewTaskSubmitter")
+  registrations            Registration[]
+  favorites                Favorite[]
+  reviews                  Review[]
+}
+
+model Organization {
+  id          String      @id @db.VarChar(64)
+  name        String      @db.VarChar(128)
+  avatar      String      @default("") @db.VarChar(512)
+  description String      @default("") @db.VarChar(1024)
+  activities  Activity[]
+  reviewTasks ReviewTask[] @relation("ReviewTaskTargetOrg")
+}
+
+model Activity {
+  id                String          @id @db.VarChar(64)
+  title             String          @db.VarChar(255)
+  cover             String          @db.VarChar(512)
+  proposalFile      String?         @db.VarChar(512)
+  category          String          @db.VarChar(64)
+  location          String          @default("") @db.VarChar(255)
+  latitude          Float
+  longitude         Float
+  date              String          @db.VarChar(32)
+  time              String          @db.VarChar(32)
+  participants      Int             @default(0)
+  maxParticipants   Int             @default(100)
+  organizerId       String          @db.VarChar(64)
+  organizationId    String          @db.VarChar(64)
+  tags              Json?
+  description       String          @db.Text
+  estimatedDuration String?         @db.VarChar(64)
+  timeline          Json?
+  rules             Json?
+  status            ActivityStatus  @default(pending)
+  createdAt         DateTime        @default(now())
+  organizer         User            @relation("ActivityOrganizer", fields: [organizerId], references: [id])
+  organization      Organization    @relation(fields: [organizationId], references: [id])
+  messages          Message[]
+  publishes         Publish[]
+  reviewTasks       ReviewTask[]
+  registrations     Registration[]
+  favorites         Favorite[]
+  reviews           Review[]
+
+  @@index([status, date])
+}
+
+model Message {
+  id         String      @id @db.VarChar(64)
+  userId     String      @db.VarChar(64)
+  type       MessageType
+  title      String      @db.VarChar(255)
+  content    String      @db.Text
+  time       DateTime
+  read       Boolean     @default(false)
+  activityId String?     @db.VarChar(64)
+  user       User        @relation(fields: [userId], references: [id])
+  activity   Activity?   @relation(fields: [activityId], references: [id])
+
+  @@index([userId, read, time])
+}
+
+model Publish {
+  id         String       @id @db.VarChar(64)
+  userId     String       @db.VarChar(64)
+  activityId String       @db.VarChar(64)
+  status     PublishStatus @default(pending)
+  submitTime DateTime
+  feedback   String?      @db.VarChar(1024)
+  user       User         @relation(fields: [userId], references: [id])
+  activity   Activity     @relation(fields: [activityId], references: [id])
+  reviewTask ReviewTask?
+
+  @@index([userId, submitTime])
+}
+
+model ReviewTask {
+  id                        String          @id @db.VarChar(64)
+  publishId                 String          @unique @db.VarChar(64)
+  activityId                String          @db.VarChar(64)
+  submitterId               String          @db.VarChar(64)
+  submittedToOrganizationId String          @db.VarChar(64)
+  status                    ReviewTaskStatus @default(pending)
+  remark                    String?         @db.VarChar(1024)
+  createdAt                 DateTime        @default(now())
+  updatedAt                 DateTime        @updatedAt
+  publish                   Publish         @relation(fields: [publishId], references: [id])
+  activity                  Activity        @relation(fields: [activityId], references: [id])
+  submitter                 User            @relation("ReviewTaskSubmitter", fields: [submitterId], references: [id])
+  submittedToOrganization   Organization    @relation("ReviewTaskTargetOrg", fields: [submittedToOrganizationId], references: [id])
+
+  @@index([status, createdAt])
+}
+
+model Registration {
+  id         String             @id @db.VarChar(64)
+  activityId String             @db.VarChar(64)
+  userId     String             @db.VarChar(64)
+  status     RegistrationStatus @default(approved)
+  createdAt  DateTime           @default(now())
+  activity   Activity           @relation(fields: [activityId], references: [id])
+  user       User               @relation(fields: [userId], references: [id])
+
+  @@unique([activityId, userId])
+}
+
+model Favorite {
+  id         String   @id @db.VarChar(64)
+  activityId String   @db.VarChar(64)
+  userId     String   @db.VarChar(64)
+  createdAt  DateTime @default(now())
+  activity   Activity @relation(fields: [activityId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@unique([activityId, userId])
+}
+
+model Review {
+  id         String   @id @db.VarChar(64)
+  activityId String   @db.VarChar(64)
+  userId     String   @db.VarChar(64)
+  rating     Int
+  content    String   @db.Text
+  createdAt  DateTime @default(now())
+  activity   Activity @relation(fields: [activityId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@unique([activityId, userId])
+}
+
+model PublishDraft {
+  id          String   @id @db.VarChar(64)
+  userId      String   @db.VarChar(64)
+  kind        String   @db.VarChar(16)
+  title       String   @db.VarChar(255)
+  payloadJson String   @db.LongText
+  submitTime  DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@index([userId, kind])
+}
+
+model ProfileChangeRequest {
+  id         String    @id @db.VarChar(64)
+  userId     String    @db.VarChar(64)
+  oldName    String    @db.VarChar(64)
+  newName    String    @db.VarChar(64)
+  oldAvatar  String    @default("") @db.VarChar(512)
+  newAvatar  String    @default("") @db.VarChar(512)
+  oldBio     String    @default("") @db.VarChar(512)
+  newBio     String    @default("") @db.VarChar(512)
+  oldTagline String    @default("") @db.VarChar(255)
+  newTagline String    @default("") @db.VarChar(255)
+  status     String    @default("pending") @db.VarChar(32)
+  reason     String?   @db.VarChar(512)
+  createdAt  DateTime  @default(now())
+  reviewedAt DateTime?
+  reviewerId String?   @db.VarChar(64)
+  user       User      @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
+}
+
+model RevokedRefreshToken {
+  tokenHash String   @id @db.VarChar(64)
+  exp       Int
+  createdAt DateTime @default(now())
+
+  @@index([exp])
+}
+
+model AppStateSnapshot {
+  id        String   @id @db.VarChar(64)
+  version   Int      @default(1)
+  payload   Json
+  updatedAt DateTime @updatedAt
+}
+
+

@@ -1,0 +1,47 @@
+[
+  {
+    "activityId": "A002",
+    "activityTitle": "青春逐梦，亮剑争锋：第十四届“求是杯”复赛邀你见证！",
+    "location": "华中科技大学游泳馆三楼",
+    "regionHint": "from_text",
+    "latitude": null,
+    "longitude": null,
+    "coordinateStatus": "missing_in_source"
+  },
+  {
+    "activityId": "A004",
+    "activityTitle": "校园文化节丨校园十大歌手初赛来袭：声跃山海，音你而来",
+    "location": "公共管理学院一楼学术报告厅",
+    "regionHint": "from_text",
+    "latitude": null,
+    "longitude": null,
+    "coordinateStatus": "missing_in_source"
+  },
+  {
+    "activityId": "A004",
+    "activityTitle": "校园文化节丨校园十大歌手初赛来袭：声跃山海，音你而来",
+    "location": "韵苑活动中心多功能展演厅",
+    "regionHint": "from_text",
+    "latitude": null,
+    "longitude": null,
+    "coordinateStatus": "missing_in_source"
+  },
+  {
+    "activityId": "A006",
+    "activityTitle": "预告  华科大戏剧团春季小剧场《无所顾忌》邀请函",
+    "location": "东十二F302",
+    "regionHint": "from_text",
+    "latitude": null,
+    "longitude": null,
+    "coordinateStatus": "missing_in_source"
+  },
+  {
+    "activityId": "A007",
+    "activityTitle": "预告  周末音乐会第5期——长笛浪漫之夜",
+    "location": "东十二F302音乐智慧教室",
+    "regionHint": "from_text",
+    "latitude": null,
+    "longitude": null,
+    "coordinateStatus": "missing_in_source"
+  }
+]

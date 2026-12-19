@@ -1,0 +1,61 @@
+<view class="page" style="padding-top: {{navTopPx}}px;">
+  <view class="top-bar" style="height: {{navHeightPx}}px;">
+    <button class="back-btn" bindtap="handleBack">‹</button>
+    <view class="top-title">活动详情</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-card">正在加载详情...</view>
+
+  <view wx:elif="{{error}}" class="state-card error">
+    <view>{{error}}</view>
+    <button class="retry-btn" bindtap="loadDetail">重新加载</button>
+  </view>
+
+  <view wx:elif="{{activity}}" class="content">
+    <view class="hero-card">
+      <image wx:if="{{activity.cover}}" class="cover-img" src="{{activity.cover}}" mode="aspectFill" />
+      <view class="badge-row">
+        <view class="badge">{{activity.category || '校园活动'}}</view>
+        <view class="quota">{{activity.participants || 0}}{{activity.maxParticipants ? '/' + activity.maxParticipants : ''}} 人已报名</view>
+      </view>
+      <view class="title">{{activity.title}}</view>
+      <view class="org">{{(activity.organization && activity.organization.name) || (activity.organizer && activity.organizer.name) || '官方组织'}}</view>
+    </view>
+
+    <view class="info-card">
+      <view class="info-row">
+        <text class="info-label">时间</text>
+        <text class="info-value">{{activity.date || '待定'}} {{activity.time || ''}}</text>
+      </view>
+      <view class="info-row" bindtap="openActivityMap">
+        <text class="info-label">地点</text>
+        <text class="info-value link">{{activity.location || '地点待定'}} ›</text>
+      </view>
+    </view>
+
+    <view class="info-card">
+      <view class="section-title">活动简介</view>
+      <view class="desc">{{activity.description || '暂无详细介绍'}}</view>
+    </view>
+
+    <view wx:if="{{activity.rules && activity.rules.length}}" class="info-card">
+      <view class="section-title">参与须知</view>
+      <view wx:for="{{activity.rules}}" wx:key="*this" class="rule-item">• {{item}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{activity}}" class="bottom-bar">
+    <button class="fav-btn {{isFavorite ? 'active' : ''}}" loading="{{submittingFavorite}}" bindtap="handleToggleFavorite">
+      {{isFavorite ? '已收藏' : '收藏'}}
+    </button>
+    <button class="map-btn" bindtap="openActivityMap">看地图</button>
+    <button
+      class="reg-btn {{registered ? 'done' : ''}}"
+      disabled="{{registered}}"
+      loading="{{submittingRegister}}"
+      bindtap="handleRegister"
+    >
+      {{registered ? '已报名' : '立即报名'}}
+    </button>
+  </view>
+</view>

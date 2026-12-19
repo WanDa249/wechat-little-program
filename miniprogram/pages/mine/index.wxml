@@ -1,0 +1,80 @@
+<view class="page" style="padding-top: {{navTopPx}}px;">
+  <view class="nav-header" style="height: {{navHeightPx}}px;">
+    <view class="brand">我的</view>
+  </view>
+
+  <view class="profile-card">
+    <view wx:if="{{loggedIn && profile}}" class="profile-row">
+      <view class="avatar-circle">{{profile.name ? profile.name[0] : '微'}}</view>
+      <view class="profile-info">
+        <view class="profile-name">{{profile.name || '微信用户'}}</view>
+        <view class="profile-sub">Lv.{{profile.level || 1}} · {{profile.points || 0}} 积分</view>
+      </view>
+      <button class="logout-btn" bindtap="handleLogout">退出</button>
+    </view>
+
+    <view wx:else class="guest-box">
+      <view class="guest-title">登录同步报名与收藏</view>
+      <view class="guest-desc">一键微信登录后，随时查看报名状态与收藏的活动。</view>
+      <button class="login-btn" loading="{{loggingIn}}" bindtap="handleLogin">微信一键登录</button>
+    </view>
+  </view>
+
+  <view wx:if="{{loggedIn}}" class="stats-row">
+    <view class="stat-item {{activeTab === 'registrations' ? 'active' : ''}}" data-tab="registrations" bindtap="onTabTap">
+      <view class="stat-num">{{registrations.length}}</view>
+      <view class="stat-label">我的报名</view>
+    </view>
+    <view class="stat-item {{activeTab === 'favorites' ? 'active' : ''}}" data-tab="favorites" bindtap="onTabTap">
+      <view class="stat-num">{{favorites.length}}</view>
+      <view class="stat-label">我的收藏</view>
+    </view>
+    <view class="stat-item" bindtap="openMap">
+      <view class="stat-num">地图</view>
+      <view class="stat-label">附近活动</view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-card">加载中...</view>
+
+  <view wx:elif="{{error}}" class="state-card error">
+    <view>{{error}}</view>
+    <button class="retry-btn" bindtap="syncAndLoad">重试</button>
+  </view>
+
+  <view wx:elif="{{loggedIn && activeTab === 'registrations'}}" class="list-wrap">
+    <view wx:if="{{!registrations.length}}" class="state-card">还没有报名活动，去发现页逛逛吧</view>
+    <view
+      wx:for="{{registrations}}"
+      wx:key="id"
+      class="item-card"
+      data-id="{{item.activityId}}"
+      bindtap="openDetail"
+    >
+      <view class="item-top">
+        <view class="item-badge">{{item.category || '校园活动'}}</view>
+        <view class="status-tag">已报名</view>
+      </view>
+      <view class="item-title">{{item.title}}</view>
+      <view class="item-meta">{{item.date}} {{item.time}} · {{item.location}}</view>
+    </view>
+  </view>
+
+  <view wx:elif="{{loggedIn && activeTab === 'favorites'}}" class="list-wrap">
+    <view wx:if="{{!favorites.length}}" class="state-card">暂无收藏活动</view>
+    <view
+      wx:for="{{favorites}}"
+      wx:key="activityId"
+      class="item-card"
+      data-id="{{item.activityId}}"
+      bindtap="openDetail"
+    >
+      <view class="item-top">
+        <view class="item-badge">{{item.category || '校园活动'}}</view>
+        <view class="status-tag fav">已收藏</view>
+      </view>
+      <view class="item-title">{{item.title}}</view>
+      <view class="item-meta">{{item.date}} {{item.time}} · {{item.location}}</view>
+    </view>
+  </view>
+</view>

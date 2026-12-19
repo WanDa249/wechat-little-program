@@ -1,0 +1,32 @@
+# v0 sandbox internal files
+__v0_runtime_loader.js
+__v0_devtools.tsx
+__v0_jsx-dev-runtime.ts
+.snowflake/
+.v0-trash/
+.vercel/
+next.user-config.*
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# WeChat local private settings
+project.private.config.json
+
+# Build outputs & caches
+node_modules/
+.next/
+server/dist/
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# Runtime data, uploads, local DB & downloaded binaries
+server/data/store*.json
+server/uploads/
+server/prisma/prisma/*.db
+tools/cloudflared/*.exe
+*.exe

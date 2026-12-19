@@ -1,0 +1,9 @@
+{
+    "desc": "wechat little program map page",
+    "rules": [
+        {
+            "action": "allow",
+            "page": "*"
+        }
+    ]
+}
